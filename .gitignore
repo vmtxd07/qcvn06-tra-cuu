@@ -1,5 +1,16 @@
-# Chỉ giữ app và README
+# Chỉ giữ app, dữ liệu đã kiểm định và công cụ tái tạo thư viện.
 *
 !index.html
 !README.md
+!app_data.json
 !.gitignore
+!data/
+!data/**
+!docs/
+!docs/**
+!scripts/
+!scripts/**
+!tests/
+!tests/**
+__pycache__/
+*.py[cod]

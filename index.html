@@ -108,6 +108,9 @@ header p{font-size:12px;opacity:.8;margin-top:2px}
 .entry-card{background:#fff;border-radius:6px;padding:10px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);line-height:1.6}
 .entry-card .ec-meta{font-size:11px;color:#888;margin-bottom:4px;display:flex;gap:8px;flex-wrap:wrap}
 .entry-card .ec-clause{font-weight:700;color:#1565C0}
+.entry-card .ec-page{color:#546E7A}
+.entry-card .ec-link{color:#1565C0;text-decoration:none;font-weight:700}
+.entry-card .ec-link:hover{text-decoration:underline}
 .ec-text{color:#333}
 .entry-card.is-heading{background:#E3F2FD}
 .entry-card.is-heading .ec-text{font-weight:700;color:#1565C0}
@@ -845,7 +848,7 @@ function highlight(text, query){
 function scoreEntry(e, normQuery){
   if(!normQuery) return 0;
   var score = 0;
-  var normClause = normalizeStr(e.clause || '');
+  var normClause = normalizeStr(e.canonical_clause || e.clause || e.derived_clause || '');
   var normText   = normalizeStr(e.text);
   // Exact clause ID match = cao nhat
   if(normClause === normQuery) score += 200;
@@ -865,8 +868,9 @@ function scoreEntry(e, normQuery){
 function copyEntry(idx){
   var e = window._searchResults[idx];
   if(!e) return;
+  var citationClause = e.canonical_clause || e.clause || e.derived_clause;
   var text = 'QCVN 06:2022/BXD\n';
-  if(e.clause) text += '§ ' + e.clause + '\n';
+  if(citationClause) text += '§ ' + citationClause + '\n';
   text += e.section_label + '\n\n';
   if(e.is_table){
     // Copy table as plain text
@@ -874,6 +878,7 @@ function copyEntry(idx){
   } else {
     text += e.text;
   }
+  if(e.page) text += '\n\nTrang PDF: ' + e.page;
   navigator.clipboard.writeText(text).then(function(){
     var btn = document.getElementById('copy-btn-' + idx);
     if(btn){ btn.textContent = '✓ Đã copy'; btn.classList.add('copied');
@@ -939,6 +944,17 @@ function initFromURL(){
   var params = new URLSearchParams(window.location.search);
   var q = params.get('q');
   var sec = params.get('sec');
+  var entryId = params.get('entry');
+  if(entryId && QCVN_DATA){
+    var directEntry = QCVN_DATA.entries.find(function(e){ return e.id === entryId; });
+    if(directEntry){
+      q = directEntry.canonical_clause || directEntry.clause || directEntry.derived_clause
+        || directEntry.text.substring(0, 60);
+      sec = directEntry.section_type === 'phan'
+        ? String(directEntry.section_key)
+        : (directEntry.section_type === 'phu_luc' ? directEntry.section_key : 'all');
+    }
+  }
   if(q){
     // Chuyen sang tab 2
     document.querySelectorAll('.tab-content').forEach(function(t){ t.classList.remove('active'); });
@@ -954,6 +970,12 @@ function initFromURL(){
     }
     document.getElementById('s-query').value = q;
     runSearch();
+    if(entryId){
+      setTimeout(function(){
+        var target = document.getElementById('entry-' + entryId);
+        if(target) target.scrollIntoView({behavior:'smooth', block:'center'});
+      }, 80);
+    }
   }
 }
 
@@ -985,7 +1007,7 @@ function runSearch(){
     if(!normQuery) return true;
     // Sprint 2: search khong dau
     var normText   = normalizeStr(e.text);
-    var normClause = normalizeStr(e.clause || '');
+    var normClause = normalizeStr(e.canonical_clause || e.clause || e.derived_clause || '');
     return normText.indexOf(normQuery) >= 0 || normClause.indexOf(normQuery) >= 0;
   });
 
@@ -1015,9 +1037,12 @@ function runSearch(){
   }
 
   container.innerHTML = results.map(function(e, idx){
+    var citationClause = e.canonical_clause || e.clause || e.derived_clause;
     var sd1span    = e.sd1 ? '<span class="sd1-tag">SD1</span>' : '';
-    var clauseSpan = e.clause ? '<span class="ec-clause">&#167; ' + escapeHtml(e.clause) + '</span>' : '';
+    var clauseSpan = citationClause ? '<span class="ec-clause">&#167; ' + escapeHtml(citationClause) + '</span>' : '';
     var secSpan    = '<span class="ec-sec">' + escapeHtml((e.section_label||'').substring(0,30)) + '</span>';
+    var pageSpan   = e.page ? '<span class="ec-page">PDF tr. ' + e.page + '</span>' : '';
+    var entryLink  = '<a class="ec-link" href="?entry=' + encodeURIComponent(e.id) + '" title="Liên kết trực tiếp">#</a>';
     var hClass     = e.is_heading ? 'is-heading' : (e.is_table ? 'entry-table' : '');
     // Sprint 2: badge cho exact clause match
     var rankBadge  = (e._score >= 200) ? '<span class="rank-clause">Điều khoản khớp</span>' : '';
@@ -1031,9 +1056,9 @@ function runSearch(){
       bodyHtml = '<div class="ec-text">' + highlight(e.text, query) + '</div>';
     }
 
-    return '<div class="entry-card ' + hClass + '">' +
+    return '<div class="entry-card ' + hClass + '" id="entry-' + e.id + '">' +
              copyBtn +
-             '<div class="ec-meta">' + clauseSpan + secSpan + sd1span + rankBadge + '</div>' +
+             '<div class="ec-meta">' + clauseSpan + secSpan + pageSpan + sd1span + rankBadge + entryLink + '</div>' +
              bodyHtml +
            '</div>';
   }).join('');
@@ -1076,15 +1101,17 @@ function showRef(term, sec){
     body.innerHTML = '<p style="color:#888;padding:16px">Không tìm thấy nội dung cho "' + escapeHtml(term) + '".</p>';
   } else {
     body.innerHTML = results.map(function(e){
-      var clauseHtml = e.clause ? '<span class="me-clause">&#167; ' + escapeHtml(e.clause) + '</span> ' : '';
+      var citationClause = e.canonical_clause || e.clause || e.derived_clause;
+      var clauseHtml = citationClause ? '<span class="me-clause">&#167; ' + escapeHtml(citationClause) + '</span> ' : '';
       var secHtml = '<span class="me-sec">' + escapeHtml((e.section_label||'').substring(0,40)) + '</span>';
+      var pageHtml = e.page ? '<span class="me-sec"> · PDF tr. ' + e.page + '</span>' : '';
       var contentHtml;
       if(e.is_table && e.html){
         contentHtml = '<div style="overflow-x:auto">' + e.html + '</div>';
       } else {
         contentHtml = '<div class="me-text">' + escapeHtml(e.text) + '</div>';
       }
-      return '<div class="modal-entry">' + secHtml + '<br>' + clauseHtml + contentHtml + '</div>';
+      return '<div class="modal-entry">' + secHtml + pageHtml + '<br>' + clauseHtml + contentHtml + '</div>';
     }).join('');
     // Them link "Xem them trong Tab 2"
     var modal = document.getElementById('ref-modal');
@@ -1133,15 +1160,26 @@ function searchAndGo(term, sec){
   var el = document.getElementById('results-empty');
   el.innerHTML = '&#8987; Đang tải dữ liệu QCVN 06...';
   el.style.display = 'block';
-  fetch('./app_data.json')
-    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function(d){
+  Promise.all([
+    fetch('./app_data.json')
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetch('./data/qcvn06/entry_map.json')
+      .then(function(r){ return r.ok ? r.json() : {}; })
+      .catch(function(){ return {}; })
+  ])
+    .then(function(payload){
+      var d = payload[0];
+      var entryMap = payload[1];
       QCVN_DATA  = d.qcvn_data;
+      QCVN_DATA.entries.forEach(function(entry){
+        if(entryMap[entry.id]) Object.assign(entry, entryMap[entry.id]);
+      });
       RULES_META = d.rules_meta;
       TD_DATA    = d.td_data;
       _dataReady = true;
       _buildRules();
       el.innerHTML = 'Nhập thông tin nhà và nhấn <strong>Tra cứu</strong> để xem yêu cầu PCCC.';
+      initFromURL();
     })
     .catch(function(e){
       el.innerHTML = '<span style="color:#c62828">&#9888; Không tải được dữ liệu ('

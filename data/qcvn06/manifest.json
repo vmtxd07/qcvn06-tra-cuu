@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0",
+  "title": "QCVN 06:2022/BXD – An toàn cháy cho nhà và công trình",
+  "source_app_data": "app_data.json",
+  "source_app_data_sha256": "ae0c391b2b31c6424445fa1c0ad709e96a8d60a0e10c99a26ef7f19bedc38f93",
+  "source_pdf": "QCVN_06_2022_BXD_SD1_2023_AutoBookmark.pdf",
+  "source_pdf_sha256": "41773e6193e04928e3e5e721aa054eaffa3eef37b82fa9a784727adb8bf27cc3",
+  "pdf_page_count": 183,
+  "entry_count": 1997,
+  "mapped_count": 1883,
+  "sections": [
+    {
+      "id": "phan:1",
+      "label": "PHẦN 1 – QUY ĐỊNH CHUNG",
+      "file": "docs/qcvn06/01-phan-1.md",
+      "entry_count": 259,
+      "mapped_count": 237,
+      "start_page": 4,
+      "end_page": 17
+    },
+    {
+      "id": "phan:2",
+      "label": "PHẦN 2 – PHÂN LOẠI KỸ THUẬT VỀ CHÁY",
+      "file": "docs/qcvn06/02-phan-2.md",
+      "entry_count": 207,
+      "mapped_count": 201,
+      "start_page": 18,
+      "end_page": 32
+    },
+    {
+      "id": "phan:3",
+      "label": "PHẦN 3 – BẢO ĐẢM AN TOÀN CHO NGƯỜI",
+      "file": "docs/qcvn06/03-phan-3.md",
+      "entry_count": 265,
+      "mapped_count": 261,
+      "start_page": 33,
+      "end_page": 49
+    },
+    {
+      "id": "phan:4",
+      "label": "PHẦN 4 – NGĂN CHẶN CHÁY LAN",
+      "file": "docs/qcvn06/04-phan-4.md",
+      "entry_count": 96,
+      "mapped_count": 95,
+      "start_page": 50,
+      "end_page": 56
+    },
+    {
+      "id": "phan:5",
+      "label": "PHẦN 5 – CẤP NƯỚC CHỮA CHÁY",
+      "file": "docs/qcvn06/05-phan-5.md",
+      "entry_count": 178,
+      "mapped_count": 169,
+      "start_page": 57,
+      "end_page": 73
+    },
+    {
+      "id": "phan:6",
+      "label": "PHẦN 6 – CHỮA CHÁY VÀ CỨU NẠN",
+      "file": "docs/qcvn06/06-phan-6.md",
+      "entry_count": 125,
+      "mapped_count": 125,
+      "start_page": 74,
+      "end_page": 83
+    },
+    {
+      "id": "phan:7",
+      "label": "PHẦN 7 – TỔ CHỨC THỰC HIỆN",
+      "file": "docs/qcvn06/07-phan-7.md",
+      "entry_count": 7,
+      "mapped_count": 6,
+      "start_page": 84,
+      "end_page": 84
+    },
+    {
+      "id": "phu_luc:A",
+      "label": "PHỤ LỤC A – QUY ĐỊNH BỔ SUNG ĐỐI VỚI MỘT SỐ NHÓM NHÀ CỤ THỂ",
+      "file": "docs/qcvn06/08-phu-luc-a.md",
+      "entry_count": 266,
+      "mapped_count": 244,
+      "start_page": 85,
+      "end_page": 104
+    },
+    {
+      "id": "phu_luc:B",
+      "label": "PHỤ LỤC B – PHÂN LOẠI VẬT LIỆU XÂY DỰNG THEO ĐẶC TÍNH KỸ THUẬT VỀ CHÁY",
+      "file": "docs/qcvn06/09-phu-luc-b.md",
+      "entry_count": 34,
+      "mapped_count": 28,
+      "start_page": 105,
+      "end_page": 108
+    },
+    {
+      "id": "phu_luc:C",
+      "label": "PHỤ LỤC C – HẠNG NGUY HIỂM CHÁY VÀ CHÁY NỔ",
+      "file": "docs/qcvn06/10-phu-luc-c.md",
+      "entry_count": 72,
+      "mapped_count": 72,
+      "start_page": 109,
+      "end_page": 112
+    },
+    {
+      "id": "phu_luc:D",
+      "label": "PHỤ LỤC D – BẢO VỆ CHỐNG KHÓI",
+      "file": "docs/qcvn06/11-phu-luc-d.md",
+      "entry_count": 166,
+      "mapped_count": 166,
+      "start_page": 113,
+      "end_page": 122
+    },
+    {
+      "id": "phu_luc:E",
+      "label": "PHỤ LỤC E – KHOẢNG CÁCH PHÒNG CHÁY CHỐNG CHÁY",
+      "file": "docs/qcvn06/12-phu-luc-e.md",
+      "entry_count": 31,
+      "mapped_count": 26,
+      "start_page": 123,
+      "end_page": 128
+    },
+    {
+      "id": "phu_luc:F",
+      "label": "PHỤ LỤC F – GIỚI HẠN CHỊU LỬA DANH ĐỊNH MỘT SỐ CẤU KIỆN",
+      "file": "docs/qcvn06/13-phu-luc-f.md",
+      "entry_count": 31,
+      "mapped_count": 23,
+      "start_page": 129,
+      "end_page": 141
+    },
+    {
+      "id": "phu_luc:G",
+      "label": "PHỤ LỤC G – KHOẢNG CÁCH ĐẾN LỐI RA THOÁT NẠN VÀ CHIỀU RỘNG LỐI RA THOÁT NẠN",
+      "file": "docs/qcvn06/14-phu-luc-g.md",
+      "entry_count": 59,
+      "mapped_count": 47,
+      "start_page": 142,
+      "end_page": 151
+    },
+    {
+      "id": "phu_luc:H",
+      "label": "PHỤ LỤC H – BẬC CHỊU LỬA VÀ CÁC YÊU CẦU BẢO ĐẢM AN TOÀN CHÁY",
+      "file": "docs/qcvn06/15-phu-luc-h.md",
+      "entry_count": 142,
+      "mapped_count": 124,
+      "start_page": 152,
+      "end_page": 168
+    },
+    {
+      "id": "phu_luc:I",
+      "label": "PHỤ LỤC I – CÁC HÌNH MINH HỌA (Tham khảo)",
+      "file": "docs/qcvn06/16-phu-luc-i.md",
+      "entry_count": 41,
+      "mapped_count": 41,
+      "start_page": 169,
+      "end_page": 181
+    },
+    {
+      "id": "khac:0",
+      "label": "THƯ MỤC TÀI LIỆU THAM KHẢO [SĐ1]",
+      "file": "docs/qcvn06/17-tai-lieu-tham-khao.md",
+      "entry_count": 18,
+      "mapped_count": 18,
+      "start_page": 182,
+      "end_page": 183
+    }
+  ]
+}

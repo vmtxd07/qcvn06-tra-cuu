@@ -130,9 +130,10 @@ test('index.html exposes F5 hang selector hidden by default with empty default o
   assert.match(html, /<div class="form-group" id="fg-hang" style="display:none">/);
   assert.match(html, /<select id="f-hang">/);
   assert.match(html, /<option value="">-- Chọn hạng \(A÷E\) --<\/option>/);
-  for (const h of ['A', 'B', 'C', 'D', 'E']) {
+  for (const h of ['A', 'B', 'C1', 'C2', 'C3', 'C4', 'D', 'E']) {
     assert.match(html, new RegExp(`<option value="${h}">`));
   }
+  assert.doesNotMatch(html, /<option value="C">/);
 });
 
 test('CHECKS has exactly 21 rules matching RULES_META and all run cleanly', async () => {
@@ -216,25 +217,35 @@ test('F5 + hang A/B/C/D/E produce distinct outcomes matching existing QCVN rules
     bac: 'II', dien_tich: 400, so_nguoi: 10, cctn: 'khong',
   };
 
-  // r_loi_ra_so (3.2.5f): A/B >5 -> req; C >25 or >1000m2 -> req; D/E -> ok
+  // r_loi_ra_so (3.2.5f): A/B >5 -> req; C1..C4 (and legacy C) >25 or >1000m2 -> req; D/E -> ok
   assert.equal(checks.r_loi_ra_so({ ...base, hang: 'A' }).type, 'req');
   assert.equal(checks.r_loi_ra_so({ ...base, hang: 'B' }).type, 'req');
-  assert.equal(checks.r_loi_ra_so({ ...base, hang: 'C' }).type, 'ok');
-  assert.equal(checks.r_loi_ra_so({ ...base, hang: 'C', dien_tich: 1200 }).type, 'req');
+  for (const h of ['C1', 'C2', 'C3', 'C4', 'C']) {
+    assert.equal(checks.r_loi_ra_so({ ...base, hang: h }).type, 'ok');
+    assert.equal(checks.r_loi_ra_so({ ...base, hang: h, dien_tich: 1200 }).type, 'req');
+    const byPeople = checks.r_loi_ra_so({ ...base, hang: h, so_nguoi: 26 });
+    assert.equal(byPeople.type, 'req');
+    assert.match(byPeople.msg, /3\.2\.5f/);
+  }
   assert.equal(checks.r_loi_ra_so({ ...base, hang: 'D', dien_tich: 1200 }).type, 'ok');
   assert.equal(checks.r_loi_ra_so({ ...base, hang: 'E', dien_tich: 1200 }).type, 'ok');
 
-  // r_buong_thang (3.4.13): A/B <=28m -> req; C/D/E <=28m -> info; >28m differentiates C/E vs D
+  // r_buong_thang (3.4.13): A/B <=28m -> req; C1..C4/C/D/E <=28m -> info; >28m differentiates C1..C4/E vs D
   assert.equal(checks.r_buong_thang({ ...base, hang: 'A' }).type, 'req');
   assert.equal(checks.r_buong_thang({ ...base, hang: 'B' }).type, 'req');
-  assert.equal(checks.r_buong_thang({ ...base, hang: 'C' }).type, 'info');
+  for (const h of ['C1', 'C2', 'C3', 'C4', 'C']) {
+    assert.equal(checks.r_buong_thang({ ...base, hang: h }).type, 'info');
+    const over28 = checks.r_buong_thang({ ...base, hang: h, chieu_cao: 32 });
+    assert.equal(over28.type, 'req');
+    assert.match(over28.msg, /khong co nguoi lam viec thuong xuyen/);
+  }
   assert.equal(checks.r_buong_thang({ ...base, hang: 'D' }).type, 'info');
   assert.equal(checks.r_buong_thang({ ...base, hang: 'E' }).type, 'info');
   assert.match(checks.r_buong_thang({ ...base, hang: 'E', chieu_cao: 32 }).msg, /khong co nguoi lam viec thuong xuyen/);
   assert.match(checks.r_buong_thang({ ...base, hang: 'D', chieu_cao: 32 }).msg, /3\.4\.13c/);
 
-  // r_hong_nuoc (Bang 11): A/B/C with DT >300 -> req; D/E with DT >300 -> ok
-  for (const h of ['A', 'B', 'C']) {
+  // r_hong_nuoc (Bang 11): A/B/C1..C4/C with DT >300 -> req; D/E with DT >300 -> ok
+  for (const h of ['A', 'B', 'C1', 'C2', 'C3', 'C4', 'C']) {
     const r = checks.r_hong_nuoc({ ...base, hang: h });
     assert.equal(r.type, 'req');
     assert.match(r.msg, new RegExp(`F5 hang ${h} DT >300 m2/tang`));
@@ -242,21 +253,32 @@ test('F5 + hang A/B/C/D/E produce distinct outcomes matching existing QCVN rules
   assert.equal(checks.r_hong_nuoc({ ...base, hang: 'D' }).type, 'ok');
   assert.equal(checks.r_hong_nuoc({ ...base, hang: 'E' }).type, 'ok');
 
-  // r_hut_xa_khoi (D.2c / D.2f): A/B/C with bac II -> req; D/E with bac II -> ok; D/E with bac IV -> req
-  for (const h of ['A', 'B', 'C']) {
-    assert.equal(checks.r_hut_xa_khoi({ ...base, hang: h }).type, 'req');
+  // r_hut_xa_khoi (D.2c / D.2f):
+  // - A/B/C1..C3 with bac I..IV -> req (D.2f), no 'neu thuoc C1-C3'
+  // - C4/D/E with bac II -> ok (no D.2f trigger); with bac IV -> req (D.2f)
+  // - legacy 'C' -> warn 'Chon chi tiet C1-C4' on D.2f-dependent check
+  for (const h of ['A', 'B', 'C1', 'C2', 'C3']) {
+    const r = checks.r_hut_xa_khoi({ ...base, hang: h });
+    assert.equal(r.type, 'req');
+    assert.match(r.msg, /D\.2f/);
+    assert.doesNotMatch(r.msg, /neu thuoc C1-C3/);
   }
-  assert.equal(checks.r_hut_xa_khoi({ ...base, hang: 'D' }).type, 'ok');
-  assert.equal(checks.r_hut_xa_khoi({ ...base, hang: 'E' }).type, 'ok');
-  assert.equal(checks.r_hut_xa_khoi({ ...base, hang: 'D', bac: 'IV' }).type, 'req');
-  assert.equal(checks.r_hut_xa_khoi({ ...base, hang: 'E', bac: 'IV' }).type, 'req');
+  for (const h of ['C4', 'D', 'E']) {
+    assert.equal(checks.r_hut_xa_khoi({ ...base, hang: h }).type, 'ok');
+    const r4 = checks.r_hut_xa_khoi({ ...base, hang: h, bac: 'IV' });
+    assert.equal(r4.type, 'req');
+    assert.match(r4.msg, /D\.2f/);
+  }
+  const legacyC = checks.r_hut_xa_khoi({ ...base, hang: 'C' });
+  assert.equal(legacyC.type, 'warn');
+  assert.match(legacyC.msg, /Chon chi tiet C1-C4/);
 
-  // r_khoang_dem (D.10 / 3.4.13): A/B <=28m -> req; C/D/E <=28m -> ok
+  // r_khoang_dem (D.10 / 3.4.13): A/B <=28m -> req; C1..C4/C/D/E <=28m -> ok
   assert.equal(checks.r_khoang_dem({ ...base, hang: 'A' }).type, 'req');
   assert.equal(checks.r_khoang_dem({ ...base, hang: 'B' }).type, 'req');
-  assert.equal(checks.r_khoang_dem({ ...base, hang: 'C' }).type, 'ok');
-  assert.equal(checks.r_khoang_dem({ ...base, hang: 'D' }).type, 'ok');
-  assert.equal(checks.r_khoang_dem({ ...base, hang: 'E' }).type, 'ok');
+  for (const h of ['C1', 'C2', 'C3', 'C4', 'C', 'D', 'E']) {
+    assert.equal(checks.r_khoang_dem({ ...base, hang: h }).type, 'ok');
+  }
 });
 
 test('Tham duyet table renders full quy_dinh and ghi_chu with dash fallback for empty fields', async () => {

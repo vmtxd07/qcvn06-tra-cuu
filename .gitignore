@@ -12,5 +12,7 @@
 !scripts/**
 !tests/
 !tests/**
+!assets/
+!assets/**
 __pycache__/
 *.py[cod]

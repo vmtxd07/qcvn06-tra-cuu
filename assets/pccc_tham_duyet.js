@@ -7,6 +7,18 @@ function getCctn(){
   var r=document.querySelector('input[name="cctn"]:checked');
   return r ? r.value : 'khong';
 }
+function onNhomChange(){
+  var nhom = getVal('f-nhom');
+  var fg = document.getElementById('fg-hang');
+  var sel = document.getElementById('f-hang');
+  if(!fg || !sel) return;
+  if(nhomPrefix(nhom) === 'F5'){
+    fg.style.display = '';
+  } else {
+    fg.style.display = 'none';
+    sel.value = '';
+  }
+}
 
 // ===== CHAY KIEM TRA =====
 function runCheck(){
@@ -15,9 +27,12 @@ function runCheck(){
   var rawH = document.getElementById('f-chieu-cao').value.trim();
   if(!rawH || !(parseFloat(rawH) > 0)){ alert('Vui lòng nhập Chiều cao PCCC (m > 0) để tránh kết luận sai.'); return; }
 
+  var isF5 = nhomPrefix(nhom) === 'F5';
+  var hang = isF5 ? getVal('f-hang') : '';
   var sanhR = document.querySelector('input[name="sanh_thong_tang"]:checked');
   var inp = {
     nhom:             nhom,
+    hang:             hang,
     chieu_cao:        parseFloat(rawH),
     so_tang:          Math.max(1, getInt('f-so-tang')),
     tang_ham:         parseInt(getVal('f-tang-ham'))||0,
@@ -78,7 +93,12 @@ function runCheck(){
   // Ghi chu cuoi
   var note = document.createElement('div');
   note.style.cssText = 'background:#FFF8E1;border-radius:8px;padding:12px 16px;font-size:13px;color:#5D4037;margin-top:8px;line-height:1.6';
-  note.innerHTML = '<strong>Lưu ý:</strong> Kết quả mang tính định hướng tham khảo. Một số yêu cầu phụ thuộc hạng nguy hiểm cháy (A/B/C/D/E) chưa nhập và các điều kiện cụ thể trong Phụ lục H. Luôn đối chiếu văn bản gốc QCVN 06:2022/BXD trước khi thẩm định.';
+  var hangNote = isF5
+    ? (hang
+        ? 'Nhóm F5 đã chọn hạng nguy hiểm cháy <strong>' + escapeHtml(hang) + '</strong>.'
+        : 'Bạn đã chọn nhóm F5 nhưng <strong>chưa chọn hạng nguy hiểm cháy (A/B/C/D/E)</strong> — các mục phụ thuộc hạng đang ở trạng thái thiếu dữ liệu.')
+    : 'Một số yêu cầu có thể phụ thuộc hạng nguy hiểm cháy (A/B/C/D/E) với nhóm F5 và các điều kiện cụ thể trong Phụ lục H.';
+  note.innerHTML = '<strong>Lưu ý:</strong> Kết quả mang tính định hướng tham khảo. ' + hangNote + ' Luôn đối chiếu văn bản gốc QCVN 06:2022/BXD trước khi thẩm định.';
   wrapper.appendChild(note);
 
   showThamDuyet(inp);
@@ -91,6 +111,9 @@ function toggleDetail(headerEl){
 
 function resetForm(){
   document.getElementById('f-nhom').value = '';
+  var hangEl = document.getElementById('f-hang');
+  if(hangEl) hangEl.value = '';
+  onNhomChange();
   document.getElementById('f-chieu-cao').value = '';
   document.getElementById('f-so-tang').value = '';
   document.getElementById('f-tang-ham').value = '0';
@@ -180,24 +203,41 @@ function matchTdFiles(fileList, nhom, cc){
   return out;
 }
 
+function tdCellText(val){
+  var s = (val === null || val === undefined) ? '' : String(val).trim();
+  return s ? escapeHtml(s) : '—';
+}
+
+function buildTdRowsHtml(hangMuc){
+  var html = '<div class="td-row td-row-head">'
+    +'<div class="td-stt">STT</div>'
+    +'<div class="td-nd">Nội dung</div>'
+    +'<div class="td-qd">Quy định</div>'
+    +'<div class="td-gc">Ghi chú</div>'
+    +'<div class="td-ref">Khoản / Điều</div>'
+    +'</div>';
+  for(var j=0;j<hangMuc.length;j++){
+    var r=hangMuc[j];
+    if(!r.noi_dung && !r.quy_dinh && !r.ghi_chu) continue;
+    var cap=r.cap===undefined?3:r.cap;
+    var ndClass='td-nd'+(cap>=3?' cap'+(cap>=4?4:3):'');
+    html+='<div class="td-row cap'+cap+'">'
+      +'<div class="td-stt">'+escapeHtml(r.stt||'')+'</div>'
+      +'<div class="'+ndClass+'">'+tdCellText(r.noi_dung)+'</div>'
+      +'<div class="td-qd">'+tdCellText(r.quy_dinh)+'</div>'
+      +'<div class="td-gc">'+tdCellText(r.ghi_chu)+'</div>'
+      +'<div class="td-ref">'+tdCellText(r.khoan_dieu)+'</div>'
+      +'</div>';
+  }
+  return html;
+}
+
 function buildTdHtml(files){
   var html='';
   for(var i=0;i<files.length;i++){
     var f=files[i];
     html+='<div class="td-file-header">'+escapeHtml(f.tieu_de)+'</div>';
-    for(var j=0;j<f.hang_muc.length;j++){
-      var r=f.hang_muc[j];
-      if(!r.noi_dung && !r.quy_dinh) continue;
-      var cap=r.cap===undefined?3:r.cap;
-      var ndClass='td-nd'+(cap>=3?' cap'+(cap>=4?4:3):'');
-      var nd=escapeHtml(r.noi_dung||'');
-      if(!nd && r.quy_dinh) nd=escapeHtml(r.quy_dinh);
-      html+='<div class="td-row cap'+cap+'">'
-        +'<div class="td-stt">'+escapeHtml(r.stt||'')+'</div>'
-        +'<div class="'+ndClass+'">'+nd+'</div>'
-        +'<div class="td-ref">'+escapeHtml(r.khoan_dieu||'')+'</div>'
-        +'</div>';
-    }
+    html+=buildTdRowsHtml(f.hang_muc||[]);
   }
   return html;
 }
@@ -242,19 +282,7 @@ function buildTdHtmlWithLink(files, libKey){
       ?'<button class="td-link-btn" data-lk="'+libKey+'" data-li="'+libIdx+'" onclick="goToLibrary(this.dataset.lk,+this.dataset.li)">&#128279; Xem trong Thu vien</button>'
       :'';
     html+='<div class="td-file-header">'+escapeHtml(f.tieu_de)+' '+linkBtn+'</div>';
-    for(var k=0;k<f.hang_muc.length;k++){
-      var r=f.hang_muc[k];
-      if(!r.noi_dung&&!r.quy_dinh) continue;
-      var cap=r.cap===undefined?3:r.cap;
-      var ndClass='td-nd'+(cap>=3?' cap'+(cap>=4?4:3):'');
-      var nd=escapeHtml(r.noi_dung||'');
-      if(!nd&&r.quy_dinh) nd=escapeHtml(r.quy_dinh);
-      html+='<div class="td-row cap'+cap+'">'
-        +'<div class="td-stt">'+escapeHtml(r.stt||'')+'</div>'
-        +'<div class="'+ndClass+'">'+nd+'</div>'
-        +'<div class="td-ref">'+escapeHtml(r.khoan_dieu||'')+'</div>'
-        +'</div>';
-    }
+    html+=buildTdRowsHtml(f.hang_muc||[]);
   }
   return html;
 }

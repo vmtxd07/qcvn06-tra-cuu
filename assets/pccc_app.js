@@ -50,6 +50,7 @@ window.addEventListener('storage', function(ev){ if(ev.key === 'ew_project_conte
       TD_DATA    = d.td_data;
       _dataReady = true;
       _buildRules();
+      if(typeof onNhomChange === 'function') onNhomChange();
       el.innerHTML = 'Nhập thông tin nhà và nhấn <strong>Tra cứu</strong> để xem yêu cầu PCCC.';
       initFromURL();
       syncPcccProjectBanner();

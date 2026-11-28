@@ -32,7 +32,7 @@
     <div class="form-group">
       <label>Nhóm công năng <button class="hint-btn" onclick="toggleHint('h-nhom')" title="Hướng dẫn">&#9432;</button></label>
       <div class="hint-box" id="h-nhom"><b>Xác định theo công năng sử dụng thực tế</b> của nhà (điều 1.5.6 [SĐ1]).<br>Tham chiếu: <b>Bảng 6 – Phần 2.6</b> phân nhóm F1÷F5 theo mục đích sử dụng.<br>Nhà hỗn hợp (ở + TM): xác định theo nhóm có diện tích lớn hơn 70% tổng diện tích sàn.<span class="ref"><span class="ref-label">Tra cứu:</span><a onclick="showRef('1.4.43')">Điều 1.4.43</a><a onclick="showRef('Bảng 6','2')">Bảng 6</a></span></div>
-      <select id="f-nhom">
+      <select id="f-nhom" onchange="onNhomChange()">
         <option value="">-- Chọn nhóm --</option>
         <optgroup label="F1 – Nhà ở">
           <option value="F1.1">F1.1 – Nhà trẻ, mầm non; Bệnh viện, dưỡng lão</option>
@@ -65,6 +65,18 @@
           <option value="F5.2">F5.2 – Nhà kho, ga ra</option>
           <option value="F5.3">F5.3 – Nhà nông nghiệp</option>
         </optgroup>
+      </select>
+    </div>
+    <div class="form-group" id="fg-hang" style="display:none">
+      <label for="f-hang">Hạng nguy hiểm cháy (F5) <span class="req-mark">*</span> <button class="hint-btn" onclick="toggleHint('h-hang')" title="Hướng dẫn">&#9432;</button></label>
+      <div class="hint-box" id="h-hang"><b>Phân hạng nguy hiểm cháy và cháy nổ (A÷E)</b> áp dụng cho nhà sản xuất, nhà kho (nhóm F5) theo <b>Phụ lục C</b>.<br>Hạng A, B: nguy hiểm cháy nổ; Hạng C: nguy hiểm cháy (C1÷C4); Hạng D, E: ít/không nguy hiểm cháy.<span class="ref"><span class="ref-label">Tra cứu:</span><a onclick="showRef('Bảng C.1','C')">Bảng C.1</a><a onclick="showRef('2.5.6.3.1','2')">Điều 2.5.6</a></span></div>
+      <select id="f-hang">
+        <option value="">-- Chọn hạng (A÷E) --</option>
+        <option value="A">Hạng A – Nguy hiểm cháy nổ rất cao</option>
+        <option value="B">Hạng B – Nguy hiểm cháy nổ</option>
+        <option value="C">Hạng C – Nguy hiểm cháy (C1÷C4)</option>
+        <option value="D">Hạng D – Nguy hiểm cháy vừa</option>
+        <option value="E">Hạng E – Nguy hiểm cháy thấp</option>
       </select>
     </div>
     <div class="form-group"><label>Chiều cao PCCC (m) <button class="hint-btn" onclick="toggleHint('h-cc')" title="Hướng dẫn">&#9432;</button></label><div class="hint-box" id="h-cc"><b>Khoảng cách lớn nhất</b> từ mặt đường cho xe chữa cháy tiếp cận được đến <b>mép dưới lỗ cửa sổ tầng cao nhất</b> (không tính tầng kỹ thuật trên cùng).<br>Chú ý: đo theo phương thẳng đứng, lấy giá trị lớn nhất theo các mặt nhà.<span class="ref"><span class="ref-label">Tra cứu:</span><a onclick="showRef('1.4.9')">Điều 1.4.9</a><a onclick="showRef('chiều cao PCCC')">Chiều cao PCCC</a></span></div><input type="number" id="f-chieu-cao" min="0" max="500" step="0.5" placeholder="Ví dụ: 25.5"></div>

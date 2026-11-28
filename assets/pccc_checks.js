@@ -3,12 +3,32 @@ var QCVN_DATA=null,RULES_META=[],TD_DATA={kien_truc:[],he_thong:[]},_dataReady=f
 
 function nhomPrefix(nhom){return nhom ? nhom.substring(0,2) : '';}
 
+var MISSING_HANG_MSG = 'Chua du du lieu: chon hang nguy hiem chay';
+function normalizeHang(inp){
+  var h = inp && inp.hang ? String(inp.hang).trim().toUpperCase() : '';
+  return ['A','B','C','D','E'].indexOf(h) >= 0 ? h : '';
+}
+function missingHangResult(inp){
+  if(nhomPrefix(inp && inp.nhom)==='F5' && !normalizeHang(inp)){
+    return {type:'warn', msg:MISSING_HANG_MSG};
+  }
+  return null;
+}
+
 const CHECKS = {
   r_loi_ra_so: function(inp){
-    var warns=[];
+    var miss = missingHangResult(inp);
+    if(miss) return miss;
+    var p=nhomPrefix(inp.nhom), hang=normalizeHang(inp), warns=[];
     if(inp.so_nguoi>=50) warns.push('Gian phong co >=50 nguoi -> toi thieu 2 loi ra thoat nan');
     if(inp.tang_ham>0 && inp.so_nguoi>15) warns.push('Gian phong tang ham co >15 nguoi -> toi thieu 2 loi ra [SD1]');
     if(inp.dien_tich>1000 && inp.so_tang>=2) warns.push('Tang >=2 dien tich >1000 m2 hoac >50 nguoi -> toi thieu 2 loi ra');
+    if(p==='F5'){
+      if((hang==='A'||hang==='B') && inp.so_nguoi>5)
+        warns.push('F5 hang '+hang+' co >5 nguoi -> toi thieu 2 loi ra (3.2.5f)');
+      else if(hang==='C' && (inp.so_nguoi>25 || inp.dien_tich>1000))
+        warns.push('F5 hang C co >25 nguoi hoac DT >1000 m2 -> toi thieu 2 loi ra (3.2.5f)');
+    }
     if(warns.length) return {type:'req', msg: warns.join('; ')};
     if(inp.so_nguoi>=25) return {type:'warn', msg:'25-49 nguoi/tang - kiem tra dieu kien 1 loi ra (3.2.6)'};
     return {type:'ok', msg:'Chua vuot nguong bat buoc 2 loi ra thoat nan'};
@@ -37,6 +57,21 @@ const CHECKS = {
     return {type:'info', msg:'Chieu rong hanh lang toi thieu 0,9 m (truong hop con lai)'};
   },
   r_buong_thang: function(inp){
+    var miss = missingHangResult(inp);
+    if(miss) return miss;
+    var p=nhomPrefix(inp.nhom), hang=normalizeHang(inp);
+    if(p==='F5'){
+      if(hang==='A' || hang==='B')
+        return {type:'req', msg:'F5 hang '+hang+' -> Bat buoc dung buong thang khong nhiem khoi (N1 hoac N2/N3 co ap suat duong thuong xuyen theo 3.4.13 [SD1])'};
+      if(hang==='C' || hang==='E'){
+        if(inp.chieu_cao>28)
+          return {type:'req', msg:'F5 hang '+hang+', PCCC >28 m -> Bat buoc dung buong thang khong nhiem khoi (H1/H2/H3), tru truong hop khong co nguoi lam viec thuong xuyen (3.4.13 [SD1])'};
+        return {type:'info', msg:'F5 hang '+hang+', PCCC <=28 m - co the dung buong thang thong thuong (L1, L2, L3)'};
+      }
+      if(inp.chieu_cao>28)
+        return {type:'req', msg:'F5 hang D, PCCC >28 m -> Bat buoc dung buong thang khong nhiem khoi (H1/H2/H3; co the dung N2/N3 hoac L1 co khoang dem theo 3.4.13c)'};
+      return {type:'info', msg:'F5 hang D, PCCC <=28 m - co the dung buong thang thong thuong (L1, L2, L3)'};
+    }
     if(inp.chieu_cao>28)
       return {type:'req', msg:'PCCC >28 m -> Bat buoc dung buong thang khong nhiem khoi (H1 hoac H2 hoac H3)'};
     return {type:'info', msg:'PCCC <=28 m - co the dung buong thang thong thuong (L1, L2, L3)'};
@@ -68,14 +103,17 @@ const CHECKS = {
     return {type:'req', msg:'Mat ngoai nha phai co dai ngan chay ngang >= 1,0 m (bac I,II) hoac >= 0,8 m (bac III) giua cac khoang chay'};
   },
   r_hong_nuoc: function(inp){
-    var nhom=inp.nhom, p=nhomPrefix(nhom), cc=inp.chieu_cao, st=inp.so_tang, dt=inp.dien_tich;
+    var miss = missingHangResult(inp);
+    if(miss) return miss;
+    var nhom=inp.nhom, p=nhomPrefix(nhom), hang=normalizeHang(inp), cc=inp.chieu_cao, st=inp.so_tang, dt=inp.dien_tich;
     var warns=[];
     if(nhom==='F1.3' && st>6) warns.push('F1.3 cao >6 tang');
     if((nhom==='F1.1'||nhom==='F1.2') && (st>2||dt>500)) warns.push('F1.1/F1.2 cao >2 tang hoac DT >500 m2');
     if((p==='F2'||p==='F3'||p==='F4') && (st>2||(inp.tang_ham>0&&dt>500))) warns.push('F2/F3/F4 cao >2 tang hoac tang ham DT >500 m2');
-    if(p==='F5' && dt>300) warns.push('F5 hang A,B,C DT >300 m2/tang');
+    if(p==='F5' && (hang==='A'||hang==='B'||hang==='C') && dt>300) warns.push('F5 hang '+hang+' DT >300 m2/tang');
     if(cc>15) warns.push('PCCC >15 m');
     if(warns.length) return {type:'req', msg:'Bat buoc trang bi he thong hong nuoc chua chay trong nha: '+warns.join('; ')};
+    if(p==='F5') return {type:'ok', msg:'F5 hang '+hang+': chua vuot nguong da nhap (PCCC <=15 m'+(hang==='A'||hang==='B'||hang==='C'?', DT <=300 m2/tang':'')+') - kiem tra day du Bang 11/12'};
     return {type:'ok', msg:'Chua xac dinh yeu cau hong nuoc trong nha tu thong tin da nhap - kiem tra day du Bang 11'};
   },
   r_cctn: function(inp){
@@ -117,7 +155,9 @@ const CHECKS = {
 
   // ===== NHOM MOI: NGAN KHOI =====
   r_hut_xa_khoi: function(inp){
-    var cc=inp.chieu_cao, p=nhomPrefix(inp.nhom), nhom=inp.nhom;
+    var miss = missingHangResult(inp);
+    if(miss) return miss;
+    var cc=inp.chieu_cao, p=nhomPrefix(inp.nhom), nhom=inp.nhom, hang=normalizeHang(inp), bac=inp.bac||'';
     var warns=[];
     // D.2a: hanh lang nha o/cong cong/hon hop PCCC >28m
     var isCivil = (p==='F1'||p==='F2'||p==='F3'||p==='F4');
@@ -126,19 +166,42 @@ const CHECKS = {
     if(inp.tang_ham>0) warns.push('Tang ham co nguoi lam viec: phai hut xa khoi hanh lang (D.2b)');
     // D.2c: hanh lang >15m khong thong gio - nha cong cong, hon hop, sx hang A/B/C
     if(inp.so_tang>=2 && isCivil) warns.push('Nha cong cong >=2 tang: hanh lang dai >15 m khong TG tu nhien -> bat buoc hut xa khoi (D.2c)');
+    if(inp.so_tang>=2 && p==='F5' && (hang==='A'||hang==='B'||hang==='C'))
+      warns.push('F5 hang '+hang+' >=2 tang: hanh lang dai >15 m khong TG tu nhien -> bat buoc hut xa khoi (D.2c)');
+    // D.2f: gian phong sx/kho hang A,B,C1-C3 bac I-IV va C4,D,E bac IV co nguoi lam viec thuong xuyen
+    if(p==='F5'){
+      if((hang==='A'||hang==='B') && ['I','II','III','IV'].indexOf(bac)>=0)
+        warns.push('Gian phong F5 hang '+hang+' bac '+bac+' co nguoi lam viec thuong xuyen (D.2f)');
+      else if(hang==='C' && bac==='IV')
+        warns.push('Gian phong F5 hang C (C1-C4) bac IV co nguoi lam viec thuong xuyen (D.2f)');
+      else if(hang==='C' && ['I','II','III'].indexOf(bac)>=0)
+        warns.push('Gian phong F5 hang C (neu thuoc C1-C3, bac '+bac+') co nguoi lam viec thuong xuyen (D.2f)');
+      else if((hang==='D'||hang==='E') && bac==='IV')
+        warns.push('Gian phong F5 hang '+hang+' bac IV co nguoi lam viec thuong xuyen (D.2f)');
+    }
     // D.2e: sanh thong tang (handled in r_sanh_thong_tang)
     // D.2h: gara kin (F5.2)
     if(nhom==='F5.2' && inp.tang_ham>0) warns.push('Gara ngam (F5.2 tang ham): bat buoc hut xa khoi (D.2h)');
     if(warns.length) return {type:'req', msg:'BAT BUOC he thong hut xa khoi: '+warns.join('; ')};
-    if(p==='F5') return {type:'info', msg:'F5: kiem tra hang nguy hiem chay va dieu kien cu the theo D.2f,g de xac dinh bat buoc hut xa khoi'};
+    if(p==='F5'){
+      if(hang==='D'||hang==='E'){
+        if(!bac) return {type:'info', msg:'F5 hang '+hang+': bat buoc theo D.2f neu nha bac IV co nguoi lam viec thuong xuyen (kiem tra D.2g, D.2h, D.3)'};
+        return {type:'ok', msg:'F5 hang '+hang+', bac '+bac+': chua thuoc truong hop bat buoc theo D.2c/D.2f (kiem tra D.2g, D.2h va D.3)'};
+      }
+      return {type:'info', msg:'F5 hang '+hang+': kiem tra bac chiu lua (I-IV) va dieu kien cu the theo D.2c, D.2f, D.2g, D.3'};
+    }
     return {type:'info', msg:'Chua xac dinh bat buoc hut xa khoi - kiem tra day du D.2 va D.3 theo dat dieu kien thuc te'};
   },
 
   r_khoang_dem: function(inp){
-    var cc=inp.chieu_cao, nhom=inp.nhom;
+    var miss = missingHangResult(inp);
+    if(miss) return miss;
+    var cc=inp.chieu_cao, nhom=inp.nhom, p=nhomPrefix(nhom), hang=normalizeHang(inp);
     var warns=[];
     // PCCC >28m -> buong thang H -> co khoang dem
     if(cc>28) warns.push('PCCC >28 m -> buong thang H1/H2/H3: phai co khoang dem ngan chay bao ve chong khoi (D.10c/d)');
+    if(p==='F5' && (hang==='A'||hang==='B') && cc<=28)
+      warns.push('F5 hang '+hang+' -> buong thang khong nhiem khoi (3.4.13 [SD1]): phai co khoang dem ngan chay bao ve chong khoi (D.10c/d)');
     // Tang ham -> khoang dem cua thang may
     if(inp.tang_ham>0) warns.push('Co tang ham: khoang dem ngan chay (sanh thang may) tren loi ra tu thang may vao tang ham (D.10m)');
     // F5.2 gara ngam

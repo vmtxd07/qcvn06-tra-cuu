@@ -570,7 +570,14 @@ test('Chua chay va cuu nan: 6.2, 6.3, 6.12, 6.13', async () => {
     [{ nhom: 'F1.1', chieu_cao: 28, so_tang: 10 }, 'req', />=2 thang.*H\.2\.9\.1/],
     [{ nhom: 'F3.4', chieu_cao: 28, so_tang: 10 }, 'req', />=2 thang.*H\.2\.10\.1/],
     [{ nhom: 'F3.4', chieu_cao: 35, so_tang: 10 }, 'req', /6\.13.*>=2 thang.*H\.2\.10\.1/],
-    [{ nhom: 'F1.2', chieu_cao: 28, so_tang: 10 }, 'warn', /H\.2\.11\.1/],
+    [{ nhom: 'F1.2', chieu_cao: 28, so_tang: 10 }, 'warn', /H\.2\.11\.1/, />9 m/],
+    [{ nhom: 'F1.2', chieu_cao: 28, so_tang: 10, tang_ham: 2 }, 'warn', /H\.2\.11\.1.*>9 m.*6\.13/],
+    [{ nhom: 'F1.1', chieu_cao: 28, so_tang: 10, tang_ham: 2 }, 'req', /H\.2\.9\.1.*>9 m.*6\.13/],
+  ]);
+  bang(checks.r_tang_lanh_nan, [
+    [{ chieu_cao: 35 }, 'ok', null, /Vung an toan/],
+    [{ nhom: 'F1.1', chieu_cao: 28 }, 'ok', null, /Vung an toan/],
+    [{ nhom: 'F1.1', chieu_cao: 35 }, 'ok', /xem quy tac Vung an toan/],
   ]);
   bang(checks.r_bai_do_xe, [
     [{ chieu_cao: 15 }, 'info', /<=60 m/],

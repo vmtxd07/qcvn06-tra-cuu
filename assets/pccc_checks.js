@@ -139,7 +139,7 @@ const CHECKS = {
   },
   r_tang_lanh_nan: function(inp){
     var can=canLanhNan(inp);
-    if(!can) return {type:'ok', msg:'PCCC <=100 m - khong bat buoc khu vuc lanh nan tam thoi (A.2.20, A.3.2.1)'};
+    if(!can) return {type:'ok', msg:'PCCC <=100 m - khong bat buoc khu vuc lanh nan tam thoi theo A.2.20, A.3.2.1'+(inp.chieu_cao>28 && yTeCao(inp) ? '; co so y te PCCC >28 m: xem quy tac Vung an toan' : '')};
     var cach='tang/gian lanh nan (A.3.2.1), vung an toan (A.3.2.2) hoac ket hop';
     if(can==='dk') return {type:'warn', msg:'PCCC tren 100 den 120 m: phai co khu vuc lanh nan tam thoi, tru khi nha co CA bao chay tu dong va chua chay tu dong. Neu can: '+cach};
     return {type:'req', msg:'PCCC '+(inp.chieu_cao>120 ? '>120 m' : '>100 m, khong co chua chay tu dong')+' -> Phai co khu vuc lanh nan tam thoi: '+cach
@@ -212,9 +212,9 @@ const CHECKS = {
     var hai=yte ? (yte.chac ? '' : 'neu la ')+yte.ten+' PCCC >28 m hoac >9 tang: >=2 thang may chua chay, hoac 1 thang chua chay va 1 thang may thoat nan ('+yte.dieu+')' : '';
     if(canThangMayChuaChay(inp))
       return {type:'req', msg:'PCCC >'+ng+' m -> Moi khoang chay phai co >=1 thang may chua chay (6.13)'+(hai ? '; '+hai : '')};
-    if(hai) return {type:yte.chac ? 'req' : 'warn', msg:hai.charAt(0).toUpperCase()+hai.slice(1)};
-    if(inp.tang_ham>=2)
-      return {type:'warn', msg:'PCCC <='+ng+' m, nhung neu san ham duoi cung sau >9 m so voi loi ra thoat nan ra ngoai -> phai co thang may chua chay (6.13)'};
+    var ham=inp.tang_ham>=2 ? 'PCCC <='+ng+' m, nhung neu san ham duoi cung sau >9 m so voi loi ra thoat nan ra ngoai -> phai co thang may chua chay (6.13)' : '';
+    if(hai) return {type:yte.chac ? 'req' : 'warn', msg:hai.charAt(0).toUpperCase()+hai.slice(1)+(ham ? '. '+ham : '')};
+    if(ham) return {type:'warn', msg:ham};
     return {type:'ok', msg:'PCCC <='+ng+' m - khong bat buoc thang may chua chay, tru khi san ham duoi cung sau >9 m (6.13)'};
   },
   r_bai_do_xe: function(inp){

@@ -9369,7 +9369,7 @@
     "source_method": "text",
     "confidence": "medium",
     "markdown": "docs/qcvn06/05-phan-5.md#e_835",
-    "text_sha256": "74ab9d1e968fc9e504782ccb9568a74931d7371693fa93b6322fe11ffb160cc2"
+    "text_sha256": "d161ee3c9793dd89f17828c0e737d7fedc292432f6d671d25f0c4550d9822150"
   },
   "e_836": {
     "canonical_clause": "5.1.2.2",
@@ -20017,7 +20017,7 @@
     "source_method": "unmapped",
     "confidence": "none",
     "markdown": "docs/qcvn06/15-phu-luc-h.md#e_1814",
-    "text_sha256": "cde7a76fc20a3512991f88ce404194402afbd9841a7909832ee0214709e174b8"
+    "text_sha256": "990620143f2570c62c3026b040313ec758d58206252ec89fc36cb84ca9fed0e0"
   },
   "e_1815": {
     "canonical_clause": null,

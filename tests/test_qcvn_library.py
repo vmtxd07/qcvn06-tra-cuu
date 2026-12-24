@@ -3,12 +3,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(path: Path) -> str:
+    content = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
 
 
 class QcvnLibraryTests(unittest.TestCase):
@@ -35,7 +41,7 @@ class QcvnLibraryTests(unittest.TestCase):
         )
 
     def test_entry_counts_are_preserved(self) -> None:
-        self.assertEqual(len(self.entries), 1997)
+        self.assertEqual(len(self.entries), 2026)
         self.assertEqual(len(self.mapping), len(self.entries))
         self.assertEqual(
             self.manifest["entry_count"],
@@ -63,13 +69,19 @@ class QcvnLibraryTests(unittest.TestCase):
                 self.assertGreaterEqual(page, 1, entry_id)
                 self.assertLessEqual(page, page_count, entry_id)
 
-    def test_markdown_targets_exist(self) -> None:
-        for item in self.mapping.values():
-            path_text, anchor = item["markdown"].split("#", 1)
-            path = ROOT / path_text
-            self.assertTrue(path.is_file(), path_text)
-            content = path.read_text(encoding="utf-8")
-            self.assertIn(f'id="{anchor}"', content)
+    def test_data_matches_sync_stamp(self) -> None:
+        """Dữ liệu ở đây là bản sao; sửa tại PCCC rồi chạy sync_qcvn06_to_web.py."""
+        stamp = json.loads(
+            (ROOT / "data/qcvn06/sync_manifest.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        source = ROOT.parents[2] / "PCCC" / "0. QCVN06"
+        self.assertEqual(len(stamp["files"]), 5)
+        for name, expected in stamp["files"].items():
+            self.assertEqual(digest(ROOT / name), expected, name)
+            if source.is_dir():
+                self.assertEqual(digest(source / name), expected, name)
 
     def test_clause_index_points_to_existing_entries(self) -> None:
         ids = set(self.mapping)
@@ -85,12 +97,12 @@ class QcvnLibraryTests(unittest.TestCase):
         )
         self.assertEqual(
             self.mapping["e_896"]["original_clause"],
-            "5.1.42",
+            "5.1.4.2",
         )
         original = next(
             entry for entry in self.entries if entry["id"] == "e_896"
         )
-        self.assertEqual(original["clause"], "5.1.42")
+        self.assertEqual(original["clause"], "5.1.4.2")
 
 
 if __name__ == "__main__":

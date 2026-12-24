@@ -1,0 +1,11 @@
+{
+  "source": "PCCC/0. QCVN06",
+  "tool": "PCCC/scripts/sync_qcvn06_to_web.py",
+  "files": {
+    "app_data.json": "dc7bcba6262094d65ba44c5bfa876765d786cba52f1ff19041da78ae47fac9be",
+    "data/qcvn06/manifest.json": "05118444d847c2981507b04bf81aeab05e3fb0bfa624478614788ca98fb8174b",
+    "data/qcvn06/entry_map.json": "1f3e5747afc32b49c66abe4684d46afa2cc306ada7e28822c0af8df7af4c6323",
+    "data/qcvn06/clause_index.json": "bc09e1ff0b7ad842fbcc9766237253f8ed9d0e294b84d86c1bd248e220d65289",
+    "data/qcvn06/build_report.json": "a5df7a9faed3575fd7f0c8f06e121bf9d4acb00b549d0c912fe4003fb6cd6363"
+  }
+}
